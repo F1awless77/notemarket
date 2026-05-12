@@ -2,9 +2,63 @@ import jwt from "jsonwebtoken";
 import bcryptjs from "bcryptjs";
 import { db } from "../database/db.js";
 
+const JWT_SECRET = process.env.JWT_SECRET;
+const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+/* 
+    Handles new user registration. 
+    Validates input, checks for existing emails, hashes the password, 
+    saves the user to the database, and issues a JWT via an HTTP-only cookie.
+*/
 export const fnRegister = async (req, res) => {
   try {
-    return res.status(200).send();
+    const { email, username, password, confirmed_password } = req.body;
+
+    if (!email || !username || !password || !confirmed_password) {
+      return res.status(400).send({
+        error_message: "All fields must be provided",
+      });
+    }
+
+    const checkIfUserExists = await db.query(
+      "SELECT * FROM users WHERE email=$1",
+      [email],
+    );
+
+    if (checkIfUserExists.rows.length > 0) {
+      return res.status(400).send({
+        error_message: "This email is already in use",
+      });
+    }
+
+    if (password !== repeat_password) {
+      return res.status(400).send({
+        error_message: "password and repeat_password are not matching",
+      });
+    }
+
+    const genSalt = await bcryptjs.genSalt();
+    const hashedPassword = await bcryptjs.hash(password, genSalt);
+
+    const newUser = await db.query(
+      "INSERT INTO users_table (email, username, password_crypted) VALUES ($1, $2, $3) RETURNING id, email, username, created_at",
+      [email, username, hashedPassword],
+    );
+
+    const payload = newUser.rows[0];
+    const token = jwt.sign(payload, JWT_SECRET);
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production" ? true : false,
+      maxAge: sevenDays,
+      sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
+    });
+
+    return res.status(200).send({
+      message: "User created succesfully",
+      user_id: payload.id,
+    });
   } catch (error) {
     console.log(`Error at fnRegister(): ${error}`);
     return res.status(500).send({
@@ -13,13 +67,81 @@ export const fnRegister = async (req, res) => {
   }
 };
 
+/* 
+    Handles user authentication. 
+    Verifies the email exists, compares the provided password with the 
+    stored hash using bcrypt, and issues a JWT cookie upon successful login.
+*/
 export const fnLogin = async (req, res) => {
   try {
-    return res.status(200).send();
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).send({
+        error_message: "All fields must be provided",
+      });
+    }
+
+    const checkIfUserExists = await db.query(
+      "SELECT * FROM users_table WHERE email=$1",
+      [email],
+    );
+
+    if (checkIfUserExists.rows.length <= 0) {
+      return res.status(401).send({
+        error_message: "Incorrect credentials",
+      });
+    }
+
+    const checkUserPassword = await bcryptjs.compare(
+      password,
+      checkIfUserExists.rows[0].password_crypted,
+    );
+
+    if (!checkUserPassword) {
+      return res.status(401).send({
+        error_message: "Incorrect credentials",
+      });
+    }
+
+    const payload = checkIfUserExists.rows[0];
+    const token = jwt.sign(payload, JWT_SECRET);
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production" ? true : false,
+      maxAge: sevenDays,
+      sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
+    });
+
+    return res.status(200).send({
+      message: "Logged in succesfully",
+      user_id: payload.id,
+    });
   } catch (error) {
     console.log(`Error at fnLogin(): ${error}`);
     return res.status(500).send({
       error,
     });
   }
+};
+
+/* 
+    Clears the user's authentication session.
+    It overwrites the existing JWT cookie with an empty string and 
+    sets the expiration to 0 to ensure the browser 
+    deletes it, effectively logging the user out.
+*/
+export const fnLogout = async (req, res) => {
+  return res
+    .cookie("token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production" ? true : false,
+      maxAge: 0,
+      sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
+    })
+    .status(200)
+    .send({
+      message: "Logged out succesfully",
+    });
 };
