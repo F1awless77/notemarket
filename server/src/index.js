@@ -1,0 +1,31 @@
+import express from "express";
+import dotenv from "dotenv";
+dotenv.config();
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import { authRouter } from "./routes/authRoutes.js";
+
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+const allowedOrigins = [`${process.env.CLIENT_BASE_URL}`];
+
+const originConfig =
+  process.env.NODE_ENV === "production"
+    ? allowedOrigins
+    : (origin, callback) => callback(null, true);
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(
+  cors({
+    origin: originConfig,
+    credentials: true,
+  }),
+);
+
+app.use("/api/auth", authRouter);
+
+app.listen(PORT, () => {
+  console.log(`Server successfully running at port: ${PORT}`);
+});
