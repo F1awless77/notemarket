@@ -28,6 +28,34 @@ export const createCommunity = async (req, res) => {
     );
   } catch (error) {
     console.log(`Error at createCommunity(): ${error}`);
-    res.status(500).send(error);
+    return res.status(500).send(error);
+  }
+};
+
+export const getCommunityInfo = async (req, res) => {
+  try {
+    const { uuid } = req.params;
+
+    if (!uuid) {
+      return res.status(400).send({
+        error_message: "UUID must be provided.",
+      });
+    }
+
+    const dbQuery = await db.query(
+      "SELECT * FROM communities_table WHERE uuid=$1",
+      [uuid],
+    );
+
+    if (!dbQuery.rows) {
+      return res.status(404).send({
+        error_message: "Community not found.",
+      });
+    }
+
+    return res.status(200).send(dbQuery.rows);
+  } catch (error) {
+    console.log(`Error at getCommunityInfo(): ${error}`);
+    return res.status(500).send(error);
   }
 };
