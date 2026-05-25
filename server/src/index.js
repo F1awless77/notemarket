@@ -4,6 +4,7 @@ dotenv.config();
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { authRouter } from "./routes/authRoutes.js";
+import { communitiesRouter } from "./routes/communityRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -25,6 +26,7 @@ app.use(
 );
 
 app.use("/api/auth", authRouter);
+app.use("/api/comminities", communitiesRouter);
 
 app.listen(PORT, () => {
   console.log(`Server successfully running at port: ${PORT}`);
