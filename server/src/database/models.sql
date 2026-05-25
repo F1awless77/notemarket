@@ -4,6 +4,11 @@ CREATE TYPE user_role AS ENUM (
     'Admin'
 );
 
+CREATE TYPE thread_status AS ENUM (
+    'open',
+    'closed'
+);
+
 CREATE TABLE users_table (
     -- Primary key
     id SERIAL PRIMARY KEY,
@@ -23,4 +28,40 @@ CREATE TABLE users_table (
     -- Metadata and unique identifiers
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     uuid UUID NOT NULL DEFAULT gen_random_uuid()
+);
+
+CREATE TABLE communities_table (
+    -- Primary key
+    id INT PRIMARY KEY NOT NULL,
+
+    -- Community basic information
+    name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+
+    -- Community picture (nullable)
+    -- Not a big concern for now
+    picture TEXT,
+
+    -- Unique identifiers
+    uuid UUID NOT NULL
+);
+
+CREATE TABLE threads_table (
+    -- Primary key
+    id INT PRIMARY KEY NOT NULL,
+
+    -- Thread content and status
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    
+    -- Thread status using the thread_status ENUM above
+    status thread_status NOT NULL,
+
+    -- Metadata and unique identifiers
+    created_at TIMESTAMPTZ NOT NULL,
+    uuid UUID NOT NULL,
+
+    -- Foreign keys referencing owners
+    user_id INT NOT NULL REFERENCES users_table(id),
+    community_id INT NOT NULL REFERENCES communities_table(id)
 );
