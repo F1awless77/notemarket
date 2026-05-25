@@ -1,4 +1,4 @@
-import { db } from "../database/db.js";
+import { databaseClient } from "../database/database.js";
 
 /* 
     Handles new community creation. 
@@ -15,7 +15,7 @@ export const createCommunity = async (req, res) => {
       });
     }
 
-    const dbQuery = await db.query(
+    const dbQuery = await databaseClient.query(
       "INSERT INTO communities_table (name, description) VALUES ($1, $2) RETURNING id, name, description, picture, uuid",
       [community_name, community_description],
     );
@@ -42,7 +42,7 @@ export const getCommunityInfo = async (req, res) => {
       });
     }
 
-    const dbQuery = await db.query(
+    const dbQuery = await databaseClient.query(
       "SELECT * FROM communities_table WHERE uuid=$1",
       [uuid],
     );

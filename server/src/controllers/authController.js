@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import bcryptjs from "bcryptjs";
-import { db } from "../database/db.js";
+import { databaseClient } from "../database/database.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const sevenDays = 7 * 24 * 60 * 60 * 1000;
@@ -20,7 +20,7 @@ export const fnRegister = async (req, res) => {
       });
     }
 
-    const checkIfUserExists = await db.query(
+    const checkIfUserExists = await databaseClient.query(
       "SELECT * FROM users WHERE email=$1",
       [email],
     );
@@ -40,7 +40,7 @@ export const fnRegister = async (req, res) => {
     const genSalt = await bcryptjs.genSalt();
     const hashedPassword = await bcryptjs.hash(password, genSalt);
 
-    const newUser = await db.query(
+    const newUser = await databaseClient.query(
       "INSERT INTO users_table (email, username, password_crypted) VALUES ($1, $2, $3) RETURNING id, email, username, created_at",
       [email, username, hashedPassword],
     );
@@ -82,7 +82,7 @@ export const fnLogin = async (req, res) => {
       });
     }
 
-    const checkIfUserExists = await db.query(
+    const checkIfUserExists = await databaseClient.query(
       "SELECT * FROM users_table WHERE email=$1",
       [email],
     );
