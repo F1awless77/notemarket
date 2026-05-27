@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import { authRouter } from "./routes/authRoutes.js";
 import { communitiesRouter } from "./routes/communityRoutes.js";
+import { threadsRouter } from "./routes/threadsRoutes.js";
+import { respondsRouter } from "./routes/respondsRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -27,6 +29,8 @@ app.use(
 
 app.use("/api/auth", authRouter);
 app.use("/api/comminities", communitiesRouter);
+app.use("/api/threads", threadsRouter);
+app.use("/api/responds", respondsRouter);
 
 app.listen(PORT, () => {
   console.log(`Server successfully running at port: ${PORT}`);
