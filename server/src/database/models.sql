@@ -9,6 +9,11 @@ CREATE TYPE thread_status AS ENUM (
     'closed'
 );
 
+CREATE TYPE respond_status AS ENUM (
+    'neutral',
+    'positive'
+);
+
 CREATE TABLE users_table (
     -- Primary key
     id SERIAL PRIMARY KEY,
@@ -17,10 +22,10 @@ CREATE TABLE users_table (
     username VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     password_crypted TEXT NOT NULL,
-    
+
     -- User role using the user_role ENUM above
     role user_role NOT NULL,
-    
+
     -- Profile picture (nullable)
     -- Not a big concern for now
     pfp TEXT,
@@ -53,7 +58,7 @@ CREATE TABLE threads_table (
     -- Thread content and status
     title VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
-    
+
     -- Thread status using the thread_status ENUM above
     status thread_status NOT NULL,
 
@@ -64,4 +69,22 @@ CREATE TABLE threads_table (
     -- Foreign keys referencing owners
     user_id INT NOT NULL REFERENCES users_table(id),
     community_id INT NOT NULL REFERENCES communities_table(id)
+);
+
+CREATE TABLE responds_table (
+    -- Primary key
+    id INT PRIMARY KEY NOT NULL,
+
+    -- Response content and status
+    content TEXT NOT NULL,
+
+    -- Response status using the respond_status ENUM above
+    status respond_status NOT NULL,
+
+    -- Metadata and unique identifiers
+    created_at TIMESTAMPTZ NOT NULL,
+
+    -- Foreign keys referencing owners
+    user_id INT NOT NULL REFERENCES users_table(id),
+    thread_id INT NOT NULL REFERENCES threads_table(id)
 );
