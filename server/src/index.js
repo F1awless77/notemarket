@@ -7,6 +7,7 @@ import { authRouter } from "./routes/authRoutes.js";
 import { communitiesRouter } from "./routes/communityRoutes.js";
 import { threadsRouter } from "./routes/threadsRoutes.js";
 import { respondsRouter } from "./routes/respondsRoutes.js";
+import { commentsRouter } from "./routes/commentsRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -31,6 +32,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/comminities", communitiesRouter);
 app.use("/api/threads", threadsRouter);
 app.use("/api/responds", respondsRouter);
+app.use("/api/comments", commentsRouter);
 
 app.listen(PORT, () => {
   console.log(`Server successfully running at port: ${PORT}`);
