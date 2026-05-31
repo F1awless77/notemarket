@@ -88,3 +88,18 @@ CREATE TABLE responds_table (
     user_id INT NOT NULL REFERENCES users_table(id),
     thread_id INT NOT NULL REFERENCES threads_table(id)
 );
+
+CREATE TABLE comments_table (
+    -- Primary key
+    id INT PRIMARY KEY NOT NULL,
+
+    -- Comment content
+    content TEXT NOT NULL,
+
+    -- Metadata and unique identifiers
+    created_at TIMESTAMPTZ NOT NULL,
+
+    -- Foreign keys referencing owners
+    user_id INT NOT NULL REFERENCES users_table(id),
+    respond_id INT NOT NULL REFERENCES responds_table(id)
+);
