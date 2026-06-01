@@ -3,6 +3,7 @@ import { databaseClient } from "../database/database.js";
 export const createComment = async (req, res) => {
   try {
     const { content, respond_id } = req.body;
+    const userId = req.user.id;
 
     if (!content || !respond_id) {
       return res.status(400).send({
@@ -21,14 +22,45 @@ export const createComment = async (req, res) => {
       });
     }
 
+    const maxId = await databaseClient.query(
+      "SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM comments_table",
+    );
+
     const dbQuery = await databaseClient.query(
-      "INSERT INTO comments_table (content, user_id, respond_id) VALUES ($1, $2, $3) RETURNING *",
-      [content, userId, respond_id],
+      "INSERT INTO comments_table (id, content, user_id, respond_id) VALUES ($1, $2, $3, $4) RETURNING *",
+      [maxId.rows[0].next_id, content, userId, respond_id],
     );
 
     return res.status(201).send(dbQuery.rows[0]);
   } catch (error) {
     console.log(`Error at createComment(): ${error}`);
+    return res.status(500).send(error);
+  }
+};
+
+export const getCommentsByThread = async (req, res) => {
+  try {
+    const { thread_uuid } = req.params;
+
+    if (!thread_uuid) {
+      return res.status(400).send({
+        error_message: "Thread UUID must be provided.",
+      });
+    }
+
+    const dbQuery = await databaseClient.query(
+      `SELECT c.*, u.username, u.uuid AS user_uuid FROM comments_table c
+       JOIN responds_table r ON r.id = c.respond_id
+       JOIN threads_table t ON t.id = r.thread_id
+       JOIN users_table u ON u.id = c.user_id
+       WHERE t.uuid = $1
+       ORDER BY c.created_at ASC`,
+      [thread_uuid],
+    );
+
+    return res.status(200).send(dbQuery.rows);
+  } catch (error) {
+    console.log(`Error at getCommentsByThread(): ${error}`);
     return res.status(500).send(error);
   }
 };

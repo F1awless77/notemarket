@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router-dom"
-import { getCommunity, getThreadsByCommunity, type Community, type Thread } from "../api.ts"
+import { getCommunity, getThreadsByCommunity, isFollowing, followCommunity, unfollowCommunity, type Community, type Thread } from "../api.ts"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "../components/ui/card.tsx"
 import { Button } from "../components/ui/button.tsx"
-import { Plus } from "lucide-react"
+import { Plus, Heart } from "lucide-react"
+import { useAuth } from "../lib/auth.tsx"
 
 export function CommunityPage() {
   const { uuid } = useParams<{ uuid: string }>()
+  const { user } = useAuth()
   const [community, setCommunity] = useState<Community | null>(null)
   const [threads, setThreads] = useState<Thread[]>([])
   const [loading, setLoading] = useState(true)
+  const [following, setFollowing] = useState(false)
+  const [followLoading, setFollowLoading] = useState(false)
 
   useEffect(() => {
     if (!uuid) return
@@ -28,7 +32,28 @@ export function CommunityPage() {
         }
       })
       .finally(() => setLoading(false))
-  }, [uuid])
+
+    if (user && uuid) {
+      isFollowing(uuid).then((r) => setFollowing(r.following)).catch(() => {})
+    }
+  }, [uuid, user])
+
+  async function handleFollow() {
+    if (!uuid) return
+    setFollowLoading(true)
+    try {
+      if (following) {
+        await unfollowCommunity(uuid)
+        setFollowing(false)
+      } else {
+        await followCommunity(uuid)
+        setFollowing(true)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+    setFollowLoading(false)
+  }
 
   if (loading) {
     return (
@@ -56,10 +81,21 @@ export function CommunityPage() {
             {community.name.charAt(0).toUpperCase()}
           </div>
         )}
-        <div>
+        <div className="flex-1">
           <h1 className="text-2xl font-bold">{community.name}</h1>
           <p className="text-sm text-muted-foreground">{community.description}</p>
         </div>
+        {user && (
+          <Button
+            variant={following ? "default" : "outline"}
+            size="sm"
+            onClick={handleFollow}
+            disabled={followLoading}
+          >
+            <Heart className={`h-4 w-4 ${following ? "fill-current" : ""}`} />
+            {following ? "Following" : "Follow"}
+          </Button>
+        )}
       </div>
 
       <div className="mb-6 flex items-center justify-between">

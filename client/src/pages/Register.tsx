@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom"
 import { Button } from "../components/ui/button.tsx"
 import { Input } from "../components/ui/input.tsx"
 import { register } from "../api.ts"
+import { useAuth } from "../lib/auth.tsx"
 
 export function Register() {
   const [email, setEmail] = useState("")
@@ -11,6 +12,7 @@ export function Register() {
   const [confirmedPassword, setConfirmedPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
+  const { refresh } = useAuth()
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -23,6 +25,7 @@ export function Register() {
 
     try {
       await register(email, username, password, confirmedPassword)
+      await refresh()
       navigate("/")
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed")

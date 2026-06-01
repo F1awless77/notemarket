@@ -103,3 +103,11 @@ CREATE TABLE comments_table (
     user_id INT NOT NULL REFERENCES users_table(id),
     respond_id INT NOT NULL REFERENCES responds_table(id)
 );
+
+CREATE TABLE follows_table (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users_table(id),
+    community_id INT NOT NULL REFERENCES communities_table(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, community_id)
+);

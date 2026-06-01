@@ -1,17 +1,17 @@
-import { useState, type FormEvent } from "react"
-import { useNavigate } from "react-router-dom"
-import { Input } from "../components/ui/input.tsx"
-import { Button } from "../components/ui/button.tsx"
-import { Search } from "lucide-react"
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { Input } from "../components/ui/input.tsx";
+import { Button } from "../components/ui/button.tsx";
+import { Search } from "lucide-react";
 
 export function Home() {
-  const [query, setQuery] = useState("")
-  const navigate = useNavigate()
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
   function handleSubmit(e: FormEvent) {
-    e.preventDefault()
+    e.preventDefault();
     if (query.trim()) {
-      navigate(`/results?q=${encodeURIComponent(query.trim())}`)
+      navigate(`/results?q=${encodeURIComponent(query.trim())}`);
     }
   }
 
@@ -19,12 +19,9 @@ export function Home() {
     <div className="flex min-h-[calc(100vh-57px)] flex-col items-center justify-center px-4">
       <h1 className="mb-2 text-5xl font-bold tracking-tight">notemarket</h1>
       <p className="mb-8 text-lg text-muted-foreground">
-        Find communities about anything
+        Excel in your academic journey
       </p>
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-full max-w-lg gap-2"
-      >
+      <form onSubmit={handleSubmit} className="flex w-full max-w-lg gap-2">
         <Input
           placeholder="Search communities..."
           value={query}
@@ -37,5 +34,5 @@ export function Home() {
         </Button>
       </form>
     </div>
-  )
+  );
 }

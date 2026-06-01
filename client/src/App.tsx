@@ -9,7 +9,7 @@ import { CreateRespond } from "./pages/CreateRespond.tsx"
 import { Login } from "./pages/Login.tsx"
 import { Register } from "./pages/Register.tsx"
 import { CreateCommunity } from "./pages/CreateCommunity.tsx"
-
+import { ProfilePage } from "./pages/Profile.tsx"
 export default function App() {
   return (
     <div className="min-h-screen">
@@ -24,6 +24,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/communities/create" element={<CreateCommunity />} />
+        <Route path="/profile/:id" element={<ProfilePage />} />
       </Routes>
     </div>
   )

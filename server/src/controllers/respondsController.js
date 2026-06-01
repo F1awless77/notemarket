@@ -45,7 +45,7 @@ export const getRespondsByThread = async (req, res) => {
     }
 
     const dbQuery = await databaseClient.query(
-      `SELECT r.*, u.username FROM responds_table r
+      `SELECT r.*, u.username, u.uuid AS user_uuid FROM responds_table r
        JOIN threads_table t ON t.id = r.thread_id
        JOIN users_table u ON u.id = r.user_id
        WHERE t.uuid = $1
@@ -79,7 +79,9 @@ export const changeRespondStatus = async (req, res) => {
     }
 
     const respond = await databaseClient.query(
-      "SELECT * FROM responds_table WHERE id=$1",
+      `SELECT r.*, t.user_id AS thread_owner_id FROM responds_table r
+       JOIN threads_table t ON t.id = r.thread_id
+       WHERE r.id=$1`,
       [id],
     );
 
@@ -89,9 +91,20 @@ export const changeRespondStatus = async (req, res) => {
       });
     }
 
-    if (respond.rows[0].user_id !== userId) {
+    const { thread_owner_id } = respond.rows[0];
+
+    const isOwner = respond.rows[0].user_id === userId;
+    const isThreadOwner = thread_owner_id === userId;
+
+    if (!isOwner && !isThreadOwner) {
       return res.status(403).send({
         error_message: "You do not have permission to modify this respond.",
+      });
+    }
+
+    if (isOwner && status === "positive" && !isThreadOwner) {
+      return res.status(403).send({
+        error_message: "Only the thread owner can approve a respond.",
       });
     }
 

@@ -45,7 +45,7 @@ export const getThread = async (req, res) => {
     }
 
     const dbQuery = await databaseClient.query(
-      `SELECT t.*, u.username, c.uuid AS community_uuid FROM threads_table t
+      `SELECT t.*, u.username, u.uuid AS user_uuid, c.uuid AS community_uuid FROM threads_table t
        JOIN users_table u ON u.id = t.user_id
        JOIN communities_table c ON c.id = t.community_id
        WHERE t.uuid = $1`,
@@ -119,7 +119,22 @@ export const changeThreadStatus = async (req, res) => {
       });
     }
 
-    if (thread.rows[0].user_id !== userId) {
+    const userRole = await databaseClient.query(
+      "SELECT role FROM users_table WHERE id=$1",
+      [userId],
+    );
+
+    if (userRole.rows.length === 0) {
+      return res.status(404).send({
+        error_message: "User not found.",
+      });
+    }
+
+    const role = userRole.rows[0].role;
+    const isOwner = thread.rows[0].user_id === userId;
+    const isModOrAdmin = role === "moderator" || role === "Admin";
+
+    if (!isOwner && !isModOrAdmin) {
       return res.status(403).send({
         error_message: "You do not have permission to modify this thread.",
       });

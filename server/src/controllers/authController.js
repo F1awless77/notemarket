@@ -41,7 +41,7 @@ export const fnRegister = async (req, res) => {
     const hashedPassword = await bcryptjs.hash(password, genSalt);
 
     const newUser = await databaseClient.query(
-      "INSERT INTO users_table (email, username, password_crypted, role) VALUES ($1, $2, $3, 'user') RETURNING id, email, username, created_at",
+      "INSERT INTO users_table (email, username, password_crypted, role) VALUES ($1, $2, $3, 'user') RETURNING id, email, username, uuid, created_at",
       [email, username, hashedPassword],
     );
 
@@ -104,7 +104,7 @@ export const fnLogin = async (req, res) => {
       });
     }
 
-    const payload = checkIfUserExists.rows[0];
+    const payload = { id: checkIfUserExists.rows[0].id, email: checkIfUserExists.rows[0].email, username: checkIfUserExists.rows[0].username, uuid: checkIfUserExists.rows[0].uuid, created_at: checkIfUserExists.rows[0].created_at };
     const token = jwt.sign(payload, JWT_SECRET);
 
     res.cookie("token", token, {
@@ -144,11 +144,18 @@ export const fnGetMe = async (req, res) => {
 
     const verify = jwt.verify(token, JWT_SECRET);
 
-    return res.status(200).send({
-      id: verify.id,
-      email: verify.email,
-      username: verify.username,
-    });
+    const user = await databaseClient.query(
+      "SELECT id, email, username, role, pfp, uuid FROM users_table WHERE id=$1",
+      [verify.id],
+    );
+
+    if (user.rows.length === 0) {
+      return res.status(401).send({
+        error_message: "User not found.",
+      });
+    }
+
+    return res.status(200).send(user.rows[0]);
   } catch (error) {
     return res.status(401).send({
       error_message: "Invalid token.",
