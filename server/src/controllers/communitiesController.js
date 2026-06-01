@@ -1,8 +1,8 @@
 import { databaseClient } from "../database/database.js";
 
-/* 
-    Handles new community creation. 
-    Validates input, inserts the community name and description 
+/*
+    Handles new community creation.
+    Validates input, inserts the community name and description
     into the database, and returns the newly created community data.
 */
 export const createCommunity = async (req, res) => {

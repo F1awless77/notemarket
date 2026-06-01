@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { searchCommunities } from "../controllers/searchController.js";
 import {
   createCommunity,
   getCommunityInfo,
@@ -7,5 +8,6 @@ import { checkAuthMiddleware } from "../middleware/checkAuthMiddleware.js";
 
 export const communitiesRouter = Router();
 
-communitiesRouter("/create", checkAuthMiddleware, createCommunity);
-communitiesRouter("/:uuid", getCommunityInfo);
+communitiesRouter.post("/create", checkAuthMiddleware, createCommunity);
+communitiesRouter.get("/search", searchCommunities);
+communitiesRouter.get("/:uuid", getCommunityInfo);

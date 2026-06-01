@@ -37,7 +37,7 @@ CREATE TABLE users_table (
 
 CREATE TABLE communities_table (
     -- Primary key
-    id INT PRIMARY KEY NOT NULL,
+    id SERIAL PRIMARY KEY,
 
     -- Community basic information
     name VARCHAR(255) NOT NULL,
@@ -48,12 +48,12 @@ CREATE TABLE communities_table (
     picture TEXT,
 
     -- Unique identifiers
-    uuid UUID NOT NULL
+    uuid UUID NOT NULL DEFAULT gen_random_uuid()
 );
 
 CREATE TABLE threads_table (
     -- Primary key
-    id INT PRIMARY KEY NOT NULL,
+    id SERIAL PRIMARY KEY,
 
     -- Thread content and status
     title VARCHAR(255) NOT NULL,
@@ -63,8 +63,8 @@ CREATE TABLE threads_table (
     status thread_status NOT NULL,
 
     -- Metadata and unique identifiers
-    created_at TIMESTAMPTZ NOT NULL,
-    uuid UUID NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    uuid UUID NOT NULL DEFAULT gen_random_uuid(),
 
     -- Foreign keys referencing owners
     user_id INT NOT NULL REFERENCES users_table(id),
@@ -73,7 +73,7 @@ CREATE TABLE threads_table (
 
 CREATE TABLE responds_table (
     -- Primary key
-    id INT PRIMARY KEY NOT NULL,
+    id SERIAL PRIMARY KEY,
 
     -- Response content and status
     content TEXT NOT NULL,
@@ -82,7 +82,7 @@ CREATE TABLE responds_table (
     status respond_status NOT NULL,
 
     -- Metadata and unique identifiers
-    created_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     -- Foreign keys referencing owners
     user_id INT NOT NULL REFERENCES users_table(id),
@@ -91,13 +91,13 @@ CREATE TABLE responds_table (
 
 CREATE TABLE comments_table (
     -- Primary key
-    id INT PRIMARY KEY NOT NULL,
+    id SERIAL PRIMARY KEY,
 
     -- Comment content
     content TEXT NOT NULL,
 
     -- Metadata and unique identifiers
-    created_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     -- Foreign keys referencing owners
     user_id INT NOT NULL REFERENCES users_table(id),
