@@ -32,6 +32,7 @@ export interface Thread {
   community_id: number;
   username?: string;
   user_uuid?: string;
+  community_name?: string;
   community_uuid?: string;
 }
 
@@ -77,6 +78,23 @@ export interface UserProfile {
 
 export function searchCommunities(q: string) {
   return request<Community[]>(`/comminities/search?q=${encodeURIComponent(q)}`);
+}
+
+export function searchThreads(q: string) {
+  return request<Thread[]>(`/threads/search?q=${encodeURIComponent(q)}`);
+}
+
+export interface UserSearchResult {
+  id: number;
+  uuid: string;
+  username: string;
+  role: string;
+  pfp: string | null;
+  created_at: string;
+}
+
+export function searchUsers(q: string) {
+  return request<UserSearchResult[]>(`/users/search?q=${encodeURIComponent(q)}`);
 }
 
 export function getCommunity(uuid: string) {
@@ -159,6 +177,10 @@ export function getFollowedCommunities(userId: number) {
   return request<Community[]>(`/follows/user/${userId}`);
 }
 
+export function getFeed() {
+  return request<Thread[]>("/feed");
+}
+
 export function getUserProfile(userUUID: string) {
   return request<UserProfile>(`/users/${userUUID}`);
 }
@@ -198,4 +220,79 @@ export function register(
     method: "POST",
     body: JSON.stringify({ email, username, password, confirmed_password }),
   });
+}
+
+/* ── Admin ── */
+
+export interface AdminUser {
+  id: number;
+  uuid: string;
+  username: string;
+  email: string;
+  role: string;
+  pfp: string | null;
+  created_at: string;
+}
+
+export interface AdminRespond {
+  id: number;
+  content: string;
+  status: string;
+  created_at: string;
+  user_id: number;
+  thread_id: number;
+  username: string;
+  user_uuid: string;
+  thread_uuid: string;
+  thread_title: string;
+}
+
+export interface AdminComment {
+  id: number;
+  content: string;
+  created_at: string;
+  user_id: number;
+  respond_id: number;
+  username: string;
+  user_uuid: string;
+}
+
+export function adminGetUsers() {
+  return request<AdminUser[]>("/admin/users");
+}
+
+export function adminDeleteUser(id: number) {
+  return request<{ message: string }>(`/admin/users/${id}`, { method: "DELETE" });
+}
+
+export function adminGetCommunities() {
+  return request<Community[]>("/admin/communities");
+}
+
+export function adminDeleteCommunity(uuid: string) {
+  return request<{ message: string }>(`/admin/communities/${uuid}`, { method: "DELETE" });
+}
+
+export function adminGetThreads() {
+  return request<Thread[]>("/admin/threads");
+}
+
+export function adminDeleteThread(uuid: string) {
+  return request<{ message: string }>(`/admin/threads/${uuid}`, { method: "DELETE" });
+}
+
+export function adminGetResponds() {
+  return request<AdminRespond[]>("/admin/responds");
+}
+
+export function adminDeleteRespond(id: number) {
+  return request<{ message: string }>(`/admin/responds/${id}`, { method: "DELETE" });
+}
+
+export function adminGetComments() {
+  return request<AdminComment[]>("/admin/comments");
+}
+
+export function adminDeleteComment(id: number) {
+  return request<{ message: string }>(`/admin/comments/${id}`, { method: "DELETE" });
 }

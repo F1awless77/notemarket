@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "./ui/button.tsx"
 import { Input } from "./ui/input.tsx"
-import { MessageSquarePlus, LogOut, Sun, Moon, Search, User } from "lucide-react"
+import { MessageSquarePlus, LogOut, Sun, Moon, Search, User, Shield } from "lucide-react"
 import { useAuth } from "../lib/auth.tsx"
 import { useTheme } from "../lib/use-theme.ts"
 
@@ -11,13 +11,18 @@ export function Navbar() {
   const { theme, toggle } = useTheme()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [showSuggestions, setShowSuggestions] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false)
+      }
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false)
       }
     }
     document.addEventListener("mousedown", handleClickOutside)
@@ -31,10 +36,19 @@ export function Navbar() {
 
   function handleSearch(e: FormEvent) {
     e.preventDefault()
-    if (query.trim()) {
-      navigate(`/results?q=${encodeURIComponent(query.trim())}`)
-      setQuery("")
-    }
+    const trimmed = query.trim()
+    if (!trimmed) return
+    navigate(`/results?q=${encodeURIComponent(trimmed)}`)
+    setQuery("")
+    setShowSuggestions(false)
+  }
+
+  function searchIn(prefix: string) {
+    const trimmed = query.trim()
+    if (!trimmed) return
+    navigate(`/results?q=${encodeURIComponent(prefix + trimmed)}`)
+    setQuery("")
+    setShowSuggestions(false)
   }
 
   return (
@@ -43,17 +57,45 @@ export function Navbar() {
         notemarket
       </Link>
 
-      <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1 max-w-md">
-        <Input
-          placeholder="Search communities..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-8 text-sm"
-        />
-        <Button type="submit" size="sm" variant="ghost">
-          <Search className="h-4 w-4" />
-        </Button>
-      </form>
+      <div className="relative flex flex-1 max-w-md" ref={searchRef}>
+        <form onSubmit={handleSearch} className="flex items-center w-full">
+          <Input
+            placeholder="Search..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setShowSuggestions(true)}
+            className="h-8 rounded-r-none text-sm"
+          />
+          <Button type="submit" size="sm" variant="ghost" className="h-8 rounded-l-none border border-l-0 border-border">
+            <Search className="h-4 w-4" />
+          </Button>
+        </form>
+        {showSuggestions && query.trim() && (
+          <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-md border border-border bg-background py-1 shadow-lg">
+            <button
+              onMouseDown={() => searchIn("")}
+              className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+            >
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              Search &ldquo;<span className="font-medium">{query.trim()}</span>&rdquo; in threads
+            </button>
+            <button
+              onMouseDown={() => searchIn("c/")}
+              className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+            >
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              Search &ldquo;<span className="font-medium">{query.trim()}</span>&rdquo; in communities
+            </button>
+            <button
+              onMouseDown={() => searchIn("u/")}
+              className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+            >
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              Search &ldquo;<span className="font-medium">{query.trim()}</span>&rdquo; in users
+            </button>
+          </div>
+        )}
+      </div>
 
       <div className="flex items-center gap-2">
         <button
@@ -91,6 +133,16 @@ export function Navbar() {
                     <User className="h-4 w-4" />
                     Profile
                   </Link>
+                  {user.role === "Admin" && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                    >
+                      <Shield className="h-4 w-4" />
+                      Admin
+                    </Link>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted cursor-pointer"
