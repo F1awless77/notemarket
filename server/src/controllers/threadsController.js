@@ -65,6 +65,11 @@ export const getThread = async (req, res) => {
   }
 };
 
+function extractFirstImage(html) {
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/);
+  return match ? match[1] : null;
+}
+
 export const getThreadsByCommunityUUID = async (req, res) => {
   try {
     const { uuid } = req.params;
@@ -76,14 +81,20 @@ export const getThreadsByCommunityUUID = async (req, res) => {
     }
 
     const dbQuery = await databaseClient.query(
-      `SELECT t.* FROM threads_table t
+      `SELECT t.*, u.username, u.uuid AS user_uuid, c.uuid AS community_uuid FROM threads_table t
        JOIN communities_table c ON c.id = t.community_id
+       JOIN users_table u ON u.id = t.user_id
        WHERE c.uuid = $1
        ORDER BY t.created_at DESC`,
       [uuid],
     );
 
-    return res.status(200).send(dbQuery.rows);
+    const rows = dbQuery.rows.map((r) => ({
+      ...r,
+      image: extractFirstImage(r.content),
+    }));
+
+    return res.status(200).send(rows);
   } catch (error) {
     console.log(`Error at getThreadsByCommunityID(): ${error}`);
     return res.status(500).send(error);

@@ -111,3 +111,11 @@ CREATE TABLE follows_table (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, community_id)
 );
+
+CREATE TABLE favorites_table (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users_table(id),
+    thread_id INT NOT NULL REFERENCES threads_table(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, thread_id)
+);

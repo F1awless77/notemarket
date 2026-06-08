@@ -86,23 +86,29 @@ export function AdminPage() {
   if (authLoading) {
     return (
       <div className="flex min-h-[calc(100vh-57px)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">Admin panel</h1>
+    <div className="mx-auto max-w-5xl px-4 py-8 animate-fade-in">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Admin panel</h1>
+        <div className="mt-2 h-1 w-12 rounded-full bg-gradient-to-r from-[hsl(var(--primary))] via-[hsl(var(--secondary))] to-[hsl(var(--accent))]" />
+        <p className="text-sm text-muted-foreground mt-2">
+          Manage users, communities, threads, responds, and comments
+        </p>
+      </div>
 
       <div className="mb-6 flex gap-1 border-b border-border">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
+            className={`px-4 py-2 text-sm font-medium transition-colors relative ${
               tab === t.key
-                ? "border-b-2 border-primary text-foreground"
+                ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-gradient-to-r after:from-[hsl(var(--primary))] after:via-[hsl(var(--secondary))] after:to-[hsl(var(--accent))]"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -118,7 +124,7 @@ export function AdminPage() {
       {loading
         ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         )
         : tab === "users" ? (

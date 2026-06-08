@@ -1,5 +1,10 @@
 import { databaseClient } from "../database/database.js";
 
+function extractFirstImage(html) {
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/);
+  return match ? match[1] : null;
+}
+
 export const searchCommunities = async (req, res) => {
   try {
     const { q } = req.query;
@@ -42,7 +47,12 @@ export const searchThreads = async (req, res) => {
       [`%${q}%`],
     );
 
-    return res.status(200).send(dbQuery.rows);
+    const rows = dbQuery.rows.map((r) => ({
+      ...r,
+      image: extractFirstImage(r.content),
+    }));
+
+    return res.status(200).send(rows);
   } catch (error) {
     console.log(`Error at searchThreads(): ${error}`);
     return res.status(500).send(error);

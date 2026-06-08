@@ -34,6 +34,7 @@ export interface Thread {
   user_uuid?: string;
   community_name?: string;
   community_uuid?: string;
+  image?: string | null;
 }
 
 export interface Respond {
@@ -179,6 +180,27 @@ export function getFollowedCommunities(userId: number) {
 
 export function getFeed() {
   return request<Thread[]>("/feed");
+}
+
+export function saveThread(thread_uuid: string) {
+  return request<{ message: string }>("/favorites/save", {
+    method: "POST",
+    body: JSON.stringify({ thread_uuid }),
+  });
+}
+
+export function unsaveThread(thread_uuid: string) {
+  return request<{ message: string }>(`/favorites/unsave/${thread_uuid}`, {
+    method: "DELETE",
+  });
+}
+
+export function getSavedThreads() {
+  return request<Thread[]>("/favorites/saved");
+}
+
+export function isThreadSaved(thread_uuid: string) {
+  return request<{ saved: boolean }>(`/favorites/check/${thread_uuid}`);
 }
 
 export function getUserProfile(userUUID: string) {
